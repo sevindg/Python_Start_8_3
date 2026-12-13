@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задание №3. Угадай число шаг за шагом — Урок 8</title>
+<style>
+:root{
+  --bg:#eef3f9; --card:#fff; --ink:#1e2a45; --muted:#7a869f; --line:#e3e9f2;
+  --green:#12b886; --green-d:#0c9a70; --green-l:#e6f8f1;
+  --yellow:#ffc53d; --yellow-l:#fff6dc; --purple:#7c4dff; --purple-l:#f1ebff;
+  --red:#f03e3e; --red-l:#fff0f0; --blue:#3b82f6; --blue-l:#eaf2ff;
+  --code-size:15px; --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 2px 0 rgba(30,42,69,.04),0 8px 24px rgba(30,42,69,.06)}
+.hidden{display:none!important}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#5940c9);display:grid;place-items:center;box-shadow:0 4px 12px rgba(124,77,255,.35)}
+.brand-title{font-weight:900;font-size:20.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--purple);background:var(--purple-l);border:1px solid #d8c8ff;padding:3px 8px;border-radius:999px}
+.brand-sub{font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;background:#f3f5fa;border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;color:#5b6784}
+.tabs button.on{background:var(--yellow);color:#3a2a00;box-shadow:0 2px 6px rgba(255,197,61,.5)}
+.stats{display:flex;align-items:center;gap:8px}
+.xp{background:var(--yellow-l);border:1px solid #ffe08a;color:#8a5a00;font-weight:900;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.pill{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:12px;font-weight:800;font-size:14px;color:var(--ink)}
+.pill:hover{background:#f7f9fc}
+.ico{width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:16px;display:grid;place-items:center}
+.ico:hover{background:#f7f9fc}
+main{max-width:1400px;margin:0 auto;padding:18px 20px 40px}
+
+/* ---------- quiz ---------- */
+.quiz{overflow:hidden}
+.q-head{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.q-num{width:40px;height:40px;border-radius:12px;background:var(--yellow-l);border:1px solid #ffe08a;color:#8a5a00;font-weight:900;display:grid;place-items:center;font-size:18px}
+.q-label{font-weight:900;font-size:13px;letter-spacing:.05em}
+.q-score{font-size:13px;color:var(--green-d);font-weight:700}
+.q-dots{display:flex;gap:6px;margin:0 auto}
+.q-dots i{width:22px;height:7px;border-radius:9px;background:#e4e9f2}
+.q-dots i.cur{background:var(--yellow)} .q-dots i.ok{background:var(--green)} .q-dots i.bad{background:#ff8787}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;color:#5b6784;font-size:13px}
+.ghost:hover{background:#f7f9fc}
+.q-body{display:grid;grid-template-columns:1.1fr 1fr;min-height:430px}
+.q-left{padding:26px 26px 30px}
+.q-right{background:#f8fafd;border-left:1px solid var(--line);padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.topic{background:var(--purple-l);border:1px solid #d8c8ff;color:var(--purple);font-weight:800;padding:4px 10px;border-radius:999px}
+.q-left h2{font-size:27px;margin:20px 0;line-height:1.25}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;font-size:15.5px;font-weight:700;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:#b9c6dc;transform:translateY(-1px)}
+.opt .let{flex:none;width:26px;height:26px;border-radius:50%;background:#eef2f8;color:#5b6784;display:grid;place-items:center;font-size:12px;font-weight:900}
+.opt code,.q-right code,.dr-body code,.fb code,.selfcheck code{font-family:'JetBrains Mono',Consolas,monospace;background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:.92em}
+.opt.ok{border-color:var(--green);background:var(--green-l)} .opt.ok .let{background:var(--green);color:#fff}
+.opt.bad{border-color:#ff8787;background:var(--red-l)} .opt.bad .let{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.q-right h3{margin:12px 0 6px;font-size:20px}
+.q-right p{margin:0 0 16px;color:#4b5774;line-height:1.5;max-width:380px}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:900;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.btn:active{transform:translateY(1px)}
+.btn.green{background:linear-gradient(180deg,#20c997,#0ca678);color:#fff;box-shadow:0 4px 0 #087f5b}
+.btn.green:hover{filter:brightness(1.05)}
+.btn.white{background:#fff;color:var(--blue);border:2px solid #cfe0ff}
+.btn.white:hover{background:var(--blue-l)}
+.btn:disabled{opacity:.6;cursor:wait}
+.mascot{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.finish{padding:40px 26px;text-align:center}
+.finish h2{font-size:30px;margin:12px 0 6px}
+.finish .big{font-size:56px;font-weight:900;color:var(--green-d);margin:8px 0}
+
+/* ---------- missions map ---------- */
+.missions{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.m-label{font-weight:900;font-size:13px;color:#5b6784;white-space:nowrap;letter-spacing:.04em}
+.m-list{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.chip{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px 8px 8px;font-weight:800;font-size:13.5px;color:var(--ink)}
+.chip .n{width:25px;height:25px;border-radius:50%;background:#eef2f8;display:grid;place-items:center;font-size:12px;font-weight:900;color:#5b6784}
+.chip.done .n{background:var(--green-l);color:var(--green-d)}
+.chip.on{background:linear-gradient(180deg,#7c4dff,#5940c9);color:#fff;border-color:transparent;box-shadow:0 3px 0 #422ca0}
+.chip.on .n{background:#fff;color:var(--purple)}
+
+.m-bar{display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:14px;flex-wrap:wrap}
+.taskbtn{border:1px solid #cfe0ff;background:var(--blue-l);color:#1d4ed8;font-weight:800;border-radius:12px;padding:11px 16px;font-size:14.5px;white-space:nowrap}
+.taskbtn:hover{background:#dce9ff}
+.m-title{flex:1;min-width:220px}
+.m-title b{font-size:17px}
+.m-goal{font-size:13.5px;color:#4b5774;margin-top:2px}
+.m-goal span:first-child{color:var(--purple);font-weight:800}
+.m-tip{display:flex;align-items:center;gap:10px;background:var(--purple-l);border:1px solid #d8c8ff;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;max-width:440px}
+
+/* ---------- workspace ---------- */
+.work{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.04fr);gap:16px;align-items:stretch}
+.ed-card,.out-card{display:flex;flex-direction:column;overflow:hidden;min-height:600px}
+.ed-top,.cv-top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:52px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff6b6b}.dots i:nth-child(2){background:#ffd43b}.dots i:nth-child(3){background:#51cf66}
+.file{font-family:'JetBrains Mono',Consolas,monospace;font-weight:600;font-size:13px;background:var(--purple-l);color:var(--purple);padding:5px 10px;border-radius:9px}
+.sp{flex:1}
+.small{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12.5px;color:#4b5774}
+.small:hover{background:#f7f9fc}
+.small.copy-prev{background:var(--purple-l);border-color:#d8c8ff;color:var(--purple)}
+.small.copy-prev:hover{background:#e6dbff}
+.helpers{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:12.5px}
+.hchip{font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;border:1px solid;border-radius:8px;padding:3px 8px;background:#fff;font-weight:600}
+.hchip:nth-child(4n+2){color:#0c9a70;border-color:#b2ecd9;background:#f0fbf7}
+.hchip:nth-child(4n+3){color:#b07800;border-color:#ffe08a;background:#fffaeb}
+.hchip:nth-child(4n){color:#1d6fd8;border-color:#cfe0ff;background:#f3f8ff}
+.hchip:nth-child(4n+1){color:#7c3aed;border-color:#ddd0ff;background:#f8f5ff}
+.hchip:hover{filter:brightness(.96)}
+.editor{position:relative;display:flex;flex:1;min-height:440px;background:#fbfcfe}
+.gutter{flex:none;width:46px;padding:14px 8px 14px 0;text-align:right;font-family:'JetBrains Mono',Consolas,monospace;font-size:var(--code-size);line-height:1.65;color:#aab4c6;background:#f4f7fb;border-right:1px solid var(--line);overflow:hidden;white-space:pre;user-select:none}
+.gutter .e{color:#fff;background:var(--red);border-radius:0 6px 6px 0;display:inline-block;width:100%;padding-right:2px}
+.code-wrap{position:relative;flex:1;min-width:0}
+.code-wrap pre,.code-wrap textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font-family:'JetBrains Mono',Consolas,monospace;font-size:var(--code-size);line-height:1.65;white-space:pre;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.code-wrap pre{overflow:hidden;color:#1e2a45;pointer-events:none}
+.code-wrap textarea{background:transparent;color:transparent;caret-color:#1e2a45;resize:none;outline:none;overflow:auto}
+.code-wrap textarea::selection{background:rgba(124,77,255,.22)}
+.t-kw{color:#c2255c;font-weight:600}.t-str{color:#e67700}.t-num{color:#1c7ed6}.t-com{color:#94a0b8;font-style:italic}.t-fn{color:#0c9a70;font-weight:600}.t-call{color:#7048e8}
+.errline{display:inline-block;min-width:100%;background:#ffe3e3;vertical-align:top}
+.ed-foot{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;font-size:11px}
+
+/* ---------- right panel (ЧИСТЫЙ ХОЛСТ БЕЗ HUD-ПЛАШЕК) ---------- */
+.stage-wrap{position:relative;background:#fbfaff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-height:310px;overflow:hidden}
+#turtleCanvas{display:block;width:100%;max-width:560px;height:auto;aspect-ratio:560/310;background:#fbfaff}
+
+.console{flex:1;padding:14px 16px;min-height:200px;max-height:560px;overflow:auto;font-size:14px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+.c-line{font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px;white-space:pre-wrap;word-break:break-word;margin:3px 0}
+.c-info{color:var(--muted);font-family:inherit;font-size:13.5px}
+.c-ok{color:var(--green-d);font-family:inherit;font-weight:800}
+.c-err{background:var(--red-l);border:1px solid #ffc9c9;border-radius:12px;padding:10px 12px;margin:4px 0;font-family:inherit}
+.c-err b{color:var(--red)}
+.placeholder{display:flex;align-items:center;gap:14px;color:#4b5774;font-weight:700;font-size:13.5px}
+.selfcheck{background:var(--blue-l);border:1px solid #cfe0ff;border-radius:14px;padding:12px 14px;margin:6px 0;font-size:14px}
+.selfcheck ul{margin:8px 0;padding-left:20px}
+.selfcheck li{margin:4px 0}
+.fb{display:flex;gap:14px;align-items:flex-start;border-radius:14px;padding:14px;margin:6px 0}
+.fb.good{background:var(--green-l);border:1px solid #96e2c7}
+.fb.bad{background:#fff8e6;border:1px solid #ffe08a}
+.fb h4{margin:0 0 4px;font-size:16.5px}
+.fb p{margin:0 0 8px;line-height:1.45}
+.fb .btn{padding:10px 16px;font-size:14px;margin-top:4px}
+.actions{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;padding:12px 14px;background:#fff}
+.actions .btn{padding:14px 10px}
+
+.cin-line{font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px;margin:5px 0;background:#eef6ff;padding:7px 11px;border-radius:10px;border:1px solid #cfe0ff}
+.cin-line .cin-prompt{white-space:pre-wrap;word-break:break-word;font-weight:700;color:#1d4ed8}
+.cin{font:inherit;background:transparent;border:0;border-bottom:2px solid var(--purple);outline:none;color:var(--ink);padding:0 4px;min-width:130px;width:48%;font-weight:750}
+.cin:disabled{border-bottom-style:dotted;color:var(--muted)}
+
+/* ---------- drawer & checklist ---------- */
+.side-tab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:15;writing-mode:vertical-rl;rotate:180deg;background:var(--purple);color:#fff;border:0;border-radius:0 12px 12px 0;padding:14px 8px;font-weight:900;letter-spacing:.12em;font-size:12px;box-shadow:0 4px 14px rgba(124,77,255,.4)}
+.dr-bg{position:fixed;inset:0;background:rgba(20,30,50,.35);z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.dr-bg.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(520px,95vw);background:#fff;z-index:41;transform:translateX(-102%);transition:.25s;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,.15)}
+.drawer.on{transform:none}
+.dr-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dr-head b{font-size:18px;flex:1}
+.dr-body{padding:16px 18px 32px;overflow:auto;line-height:1.5}
+.dr-body h4{margin:18px 0 10px;font-size:15px}
+.story{background:var(--purple-l);border:1px solid #d8c8ff;border-radius:14px;padding:12px 14px;margin:0}
+
+.chk-list{display:flex;flex-direction:column;gap:10px}
+.chk-item{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfcfe;transition:.15s}
+.chk-item.done{border-color:#96e2c7;background:var(--green-l)}
+.chk-label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:800;font-size:14.5px;color:var(--ink)}
+.chk-label input{width:19px;height:19px;margin-top:2px;accent-color:var(--green);cursor:pointer;flex:none}
+.chk-desc{font-size:13px;color:#55617a;margin:4px 0 0 29px;font-weight:600}
+.chk-hint{margin:8px 0 0 29px}
+.chk-hint summary{font-size:12.5px;font-weight:800;color:#8a5a00;cursor:pointer;display:inline-block;background:var(--yellow-l);border:1px solid #ffe08a;padding:3px 10px;border-radius:8px;list-style:none}
+.chk-hint summary::-webkit-details-marker{display:none}
+.chk-hint pre{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#1e2a45;color:#e8f5ff;font-family:'JetBrains Mono',Consolas,monospace;font-size:12.5px;line-height:1.5;overflow-x:auto;white-space:pre}
+.chk-hint .hint-txt{margin:6px 0 0;font-size:13px;color:#4b5774}
+
+.cheat{width:100%;border-collapse:collapse;font-size:13px}
+.cheat td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.cheat td:first-child{white-space:nowrap}
+
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:#fff;border-radius:22px;max-width:640px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:22px}
+.modal input{font-family:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;margin:6px 0 12px;font-weight:700}
+.cert{border:6px double var(--purple);border-radius:18px;padding:26px 20px;text-align:center;background:linear-gradient(180deg,#f6f2ff,#fff)}
+.cert .ct{font-size:13px;letter-spacing:.3em;color:var(--purple);font-weight:900}
+.cert h2{font-size:32px;margin:6px 0}
+.cert .name{font-size:28px;font-weight:900;border-bottom:2px solid var(--yellow);display:inline-block;padding:4px 18px;margin:10px 0;min-width:200px}
+.cert p{margin:6px 0;color:#4b5774}
+.progressbar{height:12px;background:#eef2f8;border-radius:9px;overflow:hidden;margin:10px 0}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#20c997)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+@media (max-width:980px){
+  .q-body,.work{grid-template-columns:1fr}
+  .q-right{border-left:0;border-top:1px solid var(--line)}
+  .ed-card,.out-card{min-height:auto}
+  .editor{min-height:340px}
+  .console{min-height:220px;max-height:360px}
+}
+@media (max-width:640px){
+  main{padding:12px 12px 30px}
+  .top{padding:10px 12px}
+  .opts{grid-template-columns:1fr}
+  .q-left h2{font-size:22px}
+  .actions{grid-template-columns:1fr}
+}
+@media print{
+  body *{visibility:hidden}
+  #certPrint,#certPrint *{visibility:visible}
+  #certPrint{position:fixed;left:0;top:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 64 64">
+        <circle cx="32" cy="34" r="21" fill="#fff" opacity=".95"/>
+        <text x="32" y="42" text-anchor="middle" fill="#7c4dff" font-size="24" font-weight="900">?</text>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">Задание №3. Игра «Угадай число» шаг за шагом <span class="badge">ПРАКТИКА</span></div>
+      <div class="brand-sub">Python Start · Урок 8 · От базовой игры до таймера, попыток и Черепашки</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="quiz">❓ 1. Мини-тест</button>
+    <button data-tab="code">&lt;/&gt; 2. Миссии (<span id="doneCount">0</span>/4)</button>
+  </nav>
+  <div class="stats">
+    <div class="xp" title="Очки опыта">⭐ <span id="xp">0</span> XP</div>
+    <button class="pill" id="certBtn">🏅 Сертификат</button>
+    <button class="ico" id="soundBtn" title="Звук">🔊</button>
+    <button class="ico" id="resetAll" title="Начать всё заново">↺</button>
+  </div>
+</header>
+
+<main>
+  <!-- ====== QUIZ ====== -->
+  <section id="quizView" class="card quiz">
+    <div class="q-head">
+      <div class="q-num" id="qNum">1</div>
+      <div>
+        <div class="q-label" id="qLabel">ВОПРОС 1 ИЗ 4</div>
+        <div class="q-score">Правильных ответов: <span id="qScore">0</span></div>
+      </div>
+      <div class="q-dots" id="qDots"></div>
+      <button class="ghost" id="toCode">&lt;/&gt; Сразу к миссиям →</button>
+    </div>
+    <div id="qBody" class="q-body">
+      <div class="q-left">
+        <div class="q-top"><span class="topic" id="qTopic"></span><span class="muted">Выбери один правильный ответ</span></div>
+        <h2 id="qText"></h2>
+        <div class="opts" id="qOpts"></div>
+      </div>
+      <div class="q-right" id="qRight"></div>
+    </div>
+    <div id="qFinish" class="finish hidden"></div>
+  </section>
+
+  <!-- ====== CODE (4 ПОСЛЕДОВАТЕЛЬНЫЕ МИССИИ) ====== -->
+  <section id="codeView" class="hidden">
+    <div class="missions">
+      <span class="m-label">🗺️ ЭТАПЫ РАЗРАБОТКИ ИГРЫ:</span>
+      <div class="m-list" id="mList"></div>
+    </div>
+
+    <div class="card m-bar">
+      <button class="taskbtn" id="openTask">📖 Чек-лист и подсказки</button>
+      <div class="m-title">
+        <b id="mTitle"></b>
+        <div class="m-goal"><span>Цель миссии:</span> <span id="mGoal"></span></div>
+      </div>
+      <div class="m-tip"><span style="font-size:22px" id="mIcon">🎲</span><span id="mTipText"></span></div>
+    </div>
+
+    <div class="work">
+      <!-- ЛЕВАЯ КОЛОНКА: РЕДАКТОР -->
+      <div class="card ed-card">
+        <div class="ed-top">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="file">guess_game.py</span>
+          <span class="muted" style="font-size:13px" id="lineCount">Строк: 0</span>
+          <span class="sp"></span>
+          <button class="small copy-prev hidden" id="pastePrevBtn" title="Вставить твой код из предыдущей миссии">📋 Вставить код из прошлой миссии</button>
+          <button class="small" id="fontMinus" title="Мельче">A−</button>
+          <button class="small" id="fontPlus" title="Крупнее">A+</button>
+          <button class="small" id="resetCode">↺ Сбросить</button>
+        </div>
+        <div class="helpers" id="helpers"><span class="muted">Помощники:</span></div>
+        <div class="editor">
+          <div class="gutter" id="gutter">1</div>
+          <div class="code-wrap">
+            <pre id="hl" aria-hidden="true"></pre>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Код игры"></textarea>
+          </div>
+        </div>
+        <div class="ed-foot"><span>Python 3 (Pyodide · WebAssembly)</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — запустить · <kbd>Tab</kbd> — отступ</span></div>
+      </div>
+
+      <!-- ПРАВАЯ КОЛОНКА: ЧИСТЫЙ ХОЛСТ (ТОЛЬКО В МИССИИ 4) + КОНСОЛЬ -->
+      <div class="card out-card">
+        <div class="cv-top">
+          <span style="font-weight:900;font-size:12.5px;letter-spacing:.05em" id="panelTitle">ЭКРАН ПРОГРАММЫ (КОНСОЛЬ)</span>
+          <span class="sp"></span>
+          <span class="muted" style="font-size:12px" id="gameStatus">Ожидание запуска</span>
+        </div>
+
+        <div class="stage-wrap hidden" id="stageWrap">
+          <canvas id="turtleCanvas" width="560" height="310"></canvas>
+        </div>
+
+        <div class="console" id="console"></div>
+
+        <div class="actions">
+          <button class="btn white" id="runBtn">▶ Запустить игру</button>
+          <button class="btn green" id="checkBtn">✔ Проверить миссию ✨</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="side-tab hidden" id="sideTab">📖 ЗАДАНИЕ</button>
+<div class="dr-bg" id="drBg"></div>
+<aside class="drawer" id="drawer" aria-label="Чек-лист шагов и подсказки">
+  <div class="dr-head"><b id="drTitle">📋 Задание и чек-лист</b><button class="ico" id="drClose" title="Закрыть">✕</button></div>
+  <div class="dr-body">
+    <p class="story" id="drStory"></p>
+
+    <h4>✅ Чек-лист шагов для этой миссии</h4>
+    <div class="chk-list" id="chkList"></div>
+
+    <h4>📚 Шпаргалка команд</h4>
+    <table class="cheat">
+      <tr><td><code>randint(1, 100)</code></td><td>случайное целое число от 1 до 100</td></tr>
+      <tr><td><code>tries = tries + 1</code></td><td>прибавить +1 к счётчику попыток</td></tr>
+      <tr><td><code>start = time()</code></td><td>засечь время начала игры в секундах</td></tr>
+      <tr><td><code>round(time() - start, 1)</code></td><td>посчитать прошедшие секунды и округлить</td></tr>
+      <tr><td><code>write("...", font=...)</code></td><td>написать текст на экране Черепашки</td></tr>
+      <tr><td><code>clear()</code></td><td>стереть прошлую надпись с холста</td></tr>
+    </table>
+  </div>
+</aside>
+
+<div class="modal-bg hidden" id="certModal">
+  <div class="modal"><div id="certContent"></div></div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =====================================================================
+   PYODIDE WORKER С ФИКСИРОВАННЫМ SEED СЕССИИ И РЕАЛЬНЫМИ ТАЙМШТАМПАМИ!
+   (Загаданное число НЕ сбрасывается между вводами input(), а time() точен!)
+   ===================================================================== */
+const PYODIDE_VERSION = 'v0.29.5';
+const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
+const RUN_LIMIT_MS = 12000;
+
+let worker = null, workerUrl = null, msgId = 0;
+const pendingRuns = new Map();
+let readyPromise = null, readyResolve = null, readyReject = null;
+
+const WORKER_CODE = `
+var pyodide = null, loading = null;
+var currentId = 0, queue = [], tsList = [], turtleCmds = [];
+function post(m){ self.postMessage(m); }
+function onOut(s){ post({ cmd:'out', id:currentId, text:s + '\\n' }); }
+self.onmessage = function(e){
+  var d = e.data;
+  if (d.cmd === 'init'){
+    if (!loading){
+      try { importScripts(d.base + 'pyodide.js'); }
+      catch (err) { post({ cmd:'initError', message:String((err && err.message) || err) }); return; }
+      loading = loadPyodide({ indexURL:d.base }).then(function(p){
+        pyodide = p; post({ cmd:'ready' });
+      }, function(err){
+        post({ cmd:'initError', message:String((err && err.message) || err) });
+      });
+    }
+    return;
+  }
+  if (d.cmd === 'run'){
+    currentId = d.id;
+    queue = (d.inputs || []).slice();
+    tsList = (d.timestamps || []).slice();
+    turtleCmds = [];
+    loading.then(function(){
+      pyodide.setStdout({ batched:onOut });
+      pyodide.setStderr({ batched:onOut });
+      pyodide.globals.set('__trainer_has_input', function(){ return queue.length > 0; });
+      pyodide.globals.set('__trainer_get_input', function(){ return queue.shift(); });
+      pyodide.globals.set('__trainer_get_ts', function(){ return tsList.length > 0 ? tsList.shift() : (Date.now() / 1000); });
+      pyodide.globals.set('__trainer_interactive', d.interactive ? 1 : 0);
+      pyodide.globals.set('__trainer_seed', d.seed != null ? d.seed : 12345);
+      pyodide.globals.set('__trainer_fixed_rand', d.fixedRand != null ? d.fixedRand : -1);
+      pyodide.globals.set('__trainer_start_ts', d.startTs || (Date.now() / 1000));
+      pyodide.globals.set('__trainer_emit_turtle', function(op, a, b, c){
+        turtleCmds.push([op, a === undefined ? null : a, b === undefined ? null : b, c === undefined ? null : c]);
+      });
+      if (!pyodide.globals.get('__trainer_patched')){
+        pyodide.runPython(d.patch);
+        pyodide.globals.set('__trainer_patched', true);
+      }
+      pyodide.runPython('__reset_trainer_env()');
+      pyodide.runPythonAsync(d.code).then(function(){
+        post({ cmd:'done', id:d.id, error:null, needInput:null, turtle:turtleCmds });
+      }, function(err){
+        var msg = String((err && err.message) || err);
+        var m = /__NeedInput: ([\\s\\S]*)$/.exec(msg);
+        if (m) post({ cmd:'done', id:d.id, error:null, needInput:m[1].replace(/\\n+$/,''), turtle:turtleCmds });
+        else post({ cmd:'done', id:d.id, error:msg, needInput:null, turtle:turtleCmds });
+      });
+    });
+  }
+};
+`;
+
+const PYTHON_ENV_PATCH = `
+import builtins as __tb, sys, types, math, random as _py_random, time as _py_time
+
+class __NeedInput(Exception): pass
+
+_cur_clock = 0.0
+
+def __trainer_input(prompt=''):
+    global _cur_clock
+    if not __trainer_has_input():
+        if __trainer_interactive: raise __NeedInput(str(prompt))
+        raise EOFError('Программа ждала ещё один ввод, но ответы закончились.')
+    ans = __trainer_get_input()
+    _cur_clock = float(__trainer_get_ts())
+    return ans
+
+__tb.input = __trainer_input
+
+_orig_randint = _py_random.randint
+def _patched_randint(a, b):
+    if __trainer_fixed_rand >= 0:
+        return int(__trainer_fixed_rand)
+    return _orig_randint(a, b)
+_py_random.randint = _patched_randint
+
+def _sleep(sec):
+    global _cur_clock
+    s = max(0.0, float(sec))
+    _cur_clock += s
+    __trainer_emit_turtle('sleep', min(1.5, s), None, None)
+
+def _time():
+    return _cur_clock
+
+_py_time.sleep = _sleep
+_py_time.time = _time
+
+__t = {'x':0.0, 'y':10.0, 'deg':0.0, 'down':False, 'pen':'#5940c9', 'fill':'#12b886', 'width':3.0, 'vis':True}
+
+def __reset_trainer_env():
+    global _cur_clock
+    _py_random.seed(int(__trainer_seed))
+    _cur_clock = float(__trainer_start_ts)
+    __t.update({'x':0.0, 'y':10.0, 'deg':0.0, 'down':False, 'pen':'#5940c9', 'fill':'#12b886', 'width':3.0, 'vis':True})
+
+tm = types.ModuleType('turtle')
+def forward(d):
+    r = math.radians(__t['deg']); __t['x'] += math.cos(r)*float(d); __t['y'] += math.sin(r)*float(d)
+    __trainer_emit_turtle('move', __t['x'], __t['y'], None)
+def backward(d): forward(-float(d))
+def right(a): __t['deg'] -= float(a); __trainer_emit_turtle('turn', __t['deg'], None, None)
+def left(a): __t['deg'] += float(a); __trainer_emit_turtle('turn', __t['deg'], None, None)
+def goto(x, y=None):
+    if isinstance(x, (tuple, list)) and y is None: x, y = x[0], x[1]
+    __t['x'], __t['y'] = float(x), float(y)
+    __trainer_emit_turtle('goto', __t['x'], __t['y'], None)
+def penup(): __t['down'] = False; __trainer_emit_turtle('pen', 0, None, None)
+def pendown(): __t['down'] = True; __trainer_emit_turtle('pen', 1, None, None)
+def pensize(w): __t['width'] = max(1.0, float(w)); __trainer_emit_turtle('width', __t['width'], None, None)
+def color(*a):
+    p = str(a[0]); f = str(a[1]) if len(a) > 1 else p
+    __t['pen'], __t['fill'] = p, f
+    __trainer_emit_turtle('color', p, f, None)
+def pencolor(c): __t['pen'] = str(c); __trainer_emit_turtle('color', __t['pen'], __t['fill'], None)
+def fillcolor(c): __t['fill'] = str(c); __trainer_emit_turtle('color', __t['pen'], __t['fill'], None)
+def begin_fill(): __trainer_emit_turtle('begin_fill', None, None, None)
+def end_fill(): __trainer_emit_turtle('end_fill', None, None, None)
+def shape(s='turtle'): __trainer_emit_turtle('shape', str(s), None, None)
+def hideturtle(): __trainer_emit_turtle('vis', 0, None, None)
+def showturtle(): __trainer_emit_turtle('vis', 1, None, None)
+def clear(): __trainer_emit_turtle('clear', None, None, None)
+def speed(s=5): pass
+def done(): pass
+def write(arg, move=False, align='center', font=('Arial', 18, 'normal')):
+    sz = 18
+    if isinstance(font, (tuple, list)) and len(font) >= 2:
+        sz = max(12, min(28, int(font[1])))
+    __trainer_emit_turtle('write', str(arg), __t['x'], __t['y'])
+    __trainer_emit_turtle('font_sz', sz, __t['pen'], str(align))
+
+for _k, _v in {
+    'forward':forward,'fd':forward,'backward':backward,'bk':backward,'right':right,'rt':right,'left':left,'lt':left,
+    'goto':goto,'penup':penup,'pu':penup,'pendown':pendown,'pd':pendown,'pensize':pensize,'width':pensize,
+    'color':color,'pencolor':pencolor,'fillcolor':fillcolor,'begin_fill':begin_fill,'end_fill':end_fill,
+    'shape':shape,'hideturtle':hideturtle,'ht':hideturtle,'showturtle':showturtle,'clear':clear,'write':write,'speed':speed,'done':done
+}.items(): setattr(tm, _k, _v)
+sys.modules['turtle'] = tm
+`;
+
+function ensureWorker(){
+  if (worker) return worker;
+  if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([WORKER_CODE], { type:'text/javascript' }));
+  worker = new Worker(workerUrl);
+  worker.onmessage = e => {
+    const d = e.data;
+    if (d.cmd === 'out') { const h = pendingRuns.get(d.id); if (h) h.out += d.text; return; }
+    if (d.cmd === 'done') {
+      const h = pendingRuns.get(d.id);
+      if (h) {
+        pendingRuns.delete(d.id); clearTimeout(h.timer);
+        h.resolve({ output:h.out, error:d.error ? parsePyError({ message:d.error }) : null, needInput:d.needInput || null, turtle:d.turtle || [] });
+      }
+      return;
+    }
+    if (d.cmd === 'ready') { if (readyResolve) readyResolve(); return; }
+    if (d.cmd === 'initError') { if (readyReject) readyReject(new Error(d.message)); killWorker(); }
+  };
+  worker.onerror = e => { killWorker(); if (readyReject) readyReject(new Error(e.message || 'Ошибка worker')); };
+  return worker;
+}
+function killWorker(){
+  if (worker) { worker.terminate(); worker = null; }
+  readyPromise = null;
+  for (const [, h] of pendingRuns) { clearTimeout(h.timer); h.resolve({ output:h.out, error:{ type:'Stopped', message:'', line:null }, needInput:null, turtle:[] }); }
+  pendingRuns.clear();
+}
+function ensureReady(){
+  if (!readyPromise) readyPromise = new Promise((res, rej) => { readyResolve = res; readyReject = rej; ensureWorker().postMessage({ cmd:'init', base:PYODIDE_BASE }); });
+  return readyPromise;
+}
+</script>
+
+<script>
+const $ = s => document.querySelector(s);
+const canvas = $('#turtleCanvas'), ctx = canvas.getContext('2d');
+let lastTurtleCmds = [];
+
+/* Чистый экран Черепашки (только для Миссии 4, без лишних плашек сверху) */
+function drawBoard(linesArr, penColor, fontSize){
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#fbfaff'; ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#e0d7ff'; ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+
+  const tcx = w / 2, tcy = 68;
+  ctx.fillStyle = '#63e6be';
+  [[-16,-14],[16,-14],[-16,14],[16,14]].forEach(([lx,ly]) => {
+    ctx.beginPath(); ctx.arc(tcx + lx, tcy + ly, 6, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.beginPath(); ctx.arc(tcx + 25, tcy, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#12b886'; ctx.strokeStyle = '#087f5b'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(tcx, tcy, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = penColor || '#1e2a45';
+  const sz = Math.max(16, Math.min(24, fontSize || 20));
+  ctx.font = `800 ${sz}px "Segoe UI", sans-serif`;
+  ctx.textAlign = 'center';
+
+  const allLines = [];
+  (linesArr && linesArr.length ? linesArr : ['Черепашка готова к игре!']).forEach(block => {
+    String(block).split('\n').forEach(l => allLines.push(l));
+  });
+
+  allLines.forEach((ln, idx) => {
+    ctx.fillText(ln, w / 2, 140 + idx * (sz + 10));
+  });
+}
+
+function renderTurtleCmds(cmds){
+  lastTurtleCmds = cmds || [];
+  let pen = '#5940c9', sz = 20, texts = [];
+  for (let i = 0; i < lastTurtleCmds.length; i++) {
+    const [op, a] = lastTurtleCmds[i];
+    if (op === 'color') pen = a;
+    else if (op === 'clear') texts = [];
+    else if (op === 'write') {
+      texts.push(String(a));
+      const next = lastTurtleCmds[i + 1];
+      if (next && next[0] === 'font_sz') { sz = next[1]; pen = next[2] || pen; }
+    }
+  }
+  drawBoard(texts, pen, sz);
+}
+
+/* =====================================================================
+   МИНИ-ТЕСТ (4 ВОПРОСА) И 4 ПОСЛЕДОВАТЕЛЬНЫЕ МИССИИ РАЗРАБОТКИ ИГРЫ
+   ===================================================================== */
+const QUIZ = [
+  {
+    topic:'Модули random и time',
+    q:'Как подключить в программу все функции модулей random и time?',
+    a:['from random import *\nfrom time import *','import math\nimport turtle','randint(1, 100)\nsleep(1)','from number import *'],
+    ok:0,
+    ex:'В начале кода пишем from random import * и from time import * — после этого функции randint(), time() и sleep() доступны напрямую.'
+  },
+  {
+    topic:'Случайное число',
+    q:'Какая команда загадает случайное целое число от 1 до 100 включительно?',
+    a:['randint(1, 100)','time(1, 100)','round(1, 100)','input(1, 100)'],
+    ok:0,
+    ex:'Функция randint(1, 100) из модуля random возвращает случайное целое число в диапазоне от 1 до 100 включительно.'
+  },
+  {
+    topic:'Таймер на time()',
+    q:'Как узнать, сколько секунд прошло с момента старта игры (start = time())?',
+    a:['time() - start','start + time()','randint(start, 100)','clear() - start'],
+    ok:0,
+    ex:'Вычитая начальное время start из текущего time(), получаем точное число прошедших секунд!'
+  },
+  {
+    topic:'Табло Черепашки',
+    q:'Какая команда Черепашки выводит текст на графический экран и очищает его?',
+    a:['write() и clear()','input() и print()','begin_fill() и end_fill()','penup() и pendown()'],
+    ok:0,
+    ex:'Команда write() печатает надпись на холсте Черепашки, а clear() стирает прошлый текст перед новым.'
+  }
+];
+
+const MISSIONS = [
+  {
+    short:'1. Базовая игра 🎲',
+    icon:'🎲',
+    title:'Миссия 1: Программируем игру «Угадай число» (консоль)',
+    goal:'Компьютер загадывает число от 1 до 100, подсказывает «меньше» или «больше» через print(), пока игрок не угадает!',
+    tip:'Начинаем с самого простого: без Черепашки, без таймера и без попыток — только чистая логика игры!',
+    turtle:false,
+    story:'Сначала соберём сердце нашей игры в обычной консоли! Программа загадывает случайное число от 1 до 100. Пока ответ игрока не равен загаданному числу, программа подсказывает через print() («меньше» или «больше») и спрашивает новое число. Когда угадали — поздравляет!',
+    starter:`from random import *
+
+# 1. Загадай случайное число от 1 до 100 в переменную secret
+
+# 2. Спроси первое число у игрока: guess = int(input(...))
+
+# 3. В цикле while guess != secret: подсказывай ('меньше'/'больше') и спрашивай снова
+
+# 4. После цикла поздравь игрока через print()!
+`,
+    helpers:['secret = randint(1, 100)','guess = int(input(','while guess != secret:','if guess > secret:','else:','print('],
+    checklist:[
+      {
+        id:'m1_s1',
+        title:'Шаг 1. Загадываем число и спрашиваем первый ответ',
+        desc:'Сохрани randint(1, 100) в переменную secret и запроси первое число через int(input(...)).',
+        hintCode:`secret = randint(1, 100)\nguess = int(input('Угадай число от 1 до 100: '))`
+      },
+      {
+        id:'m1_s2',
+        title:'Шаг 2. Цикл while с подсказками «меньше» / «больше»',
+        desc:'Пока guess != secret: если guess > secret — печатай, что загаданное число меньше, иначе — что больше, и снова спрашивай guess.',
+        hintCode:`while guess != secret:\n    if guess > secret:\n        print('Моё число меньше!')\n    else:\n        print('Моё число больше!')\n    guess = int(input('Попробуй ещё раз: '))`
+      },
+      {
+        id:'m1_s3',
+        title:'Шаг 3. Победное сообщение после цикла',
+        desc:'Когда число угадано, цикл завершится. Без отступа выведи поздравление через print()!',
+        hintCode:`print('Ты угадал! Это число', secret)`
+      }
+    ],
+    validate(code, probe){
+      if (!/\brandint\s*\(/.test(code)) return {ok:false, msg:'Загадай случайное число с помощью <code>randint(1, 100)</code>!'};
+      if (!/^\s*while\b/m.test(code)) return {ok:false, msg:'Используй цикл <code>while</code>, чтобы спрашивать число до победы!'};
+      if (!/\bprint\s*\(/.test(code)) return {ok:false, msg:'Выводи подсказки и поздравление с помощью <code>print()</code>.'};
+      const out = (probe.output || '').toLowerCase();
+      if (!/меньш/.test(out) || !/больш/.test(out)) {
+        return {ok:false, msg:'Проверь подсказки внутри цикла: программа должна писать, когда загаданное число <b>меньше</b>, а когда <b>больше</b>!'};
+      }
+      return {ok:true, msg:'Базовая игра работает идеально! Теперь скопируй свой код (или нажми кнопку вставки в следующей миссии) — будем добавлять попытки!'};
+    }
+  },
+  {
+    short:'2. + Попытки 🎯',
+    icon:'🎯',
+    title:'Миссия 2: Добавляем счётчик попыток',
+    goal:'Скопируй свой код из Миссии 1, добавь счётчик попыток tries и выведи в конце, за сколько попыток угадано число!',
+    tip:'Нажми кнопку «📋 Вставить код из прошлой миссии» в шапке редактора или скопируй свой код вручную!',
+    turtle:false,
+    story:'Усложняем игру на один шаг! Возьми свой готовый код из Миссии 1 и добавь в него переменную-счётчик попыток (например, tries). Не забудь посчитать как самую первую догадку до цикла, так и каждую новую догадку внутри цикла!',
+    starter:`# Скопируй сюда свой код из Миссии 1 (или нажми «📋 Вставить код из прошлой миссии» сверху)
+# и добавь подсчёт количества попыток!
+`,
+    helpers:['tries = 0','tries = tries + 1','print("Попыток:", tries)'],
+    checklist:[
+      {
+        id:'m2_s1',
+        title:'Шаг 1. Переносим код из Миссии 1',
+        desc:'Скопируй и вставь свой рабочий код из первой миссии (или нажми фиолетовую кнопку «📋 Вставить код из прошлой миссии»).',
+        hintCode:`# Нажми кнопку «📋 Вставить код из прошлой миссии» над редактором!`
+      },
+      {
+        id:'m2_s2',
+        title:'Шаг 2. Создаём и увеличиваем счётчик попыток',
+        desc:'Создай tries = 1 сразу после первого ввода (или tries = 0 до ввода и tries = tries + 1 после каждого input).',
+        hintCode:`tries = 1\nwhile guess != secret:\n    ...\n    guess = int(input('Попробуй ещё раз: '))\n    tries = tries + 1`
+      },
+      {
+        id:'m2_s3',
+        title:'Шаг 3. Выводим количество попыток в конце',
+        desc:'После цикла выведи в print() общее количество затраченных попыток.',
+        hintCode:`print('Ты угадал за', tries, 'попыток!')`
+      }
+    ],
+    validate(code, probe){
+      if (!/\brandint\s*\(/.test(code) || !/^\s*while\b/m.test(code)) {
+        return {ok:false, msg:'Сначала вставь код игры с <code>randint</code> и циклом <code>while</code> из Миссии 1!'};
+      }
+      // В тестовом прогоне загадано 42, а вводятся ответы: [70, 20, 42] — ровно 3 попытки!
+      if (!/\b3\b/.test(probe.output || '')) {
+        return {ok:false, msg:'В проверочной партии число угадали с <b>3-й попытки</b>, но число <code>3</code> не появилось в выводе! Проверь, считаешь ли ты самый первый ввод до цикла.'};
+      }
+      return {ok:true, msg:'Счётчик попыток работает с точностью до единицы! Переходим к Миссии 3 — добавим секундомер.'};
+    }
+  },
+  {
+    short:'3. + Таймер ⏱️',
+    icon:'⏱️',
+    title:'Миссия 3: Добавляем таймер времени игры',
+    goal:'Вставь свой код из Миссии 2, подключи модуль time и выведи в конце, сколько секунд игрок тратил на отгадывание!',
+    tip:'Вставь код из Миссии 2 кнопкой сверху, подключи from time import * и засеки start = time()!',
+    turtle:false,
+    story:'Теперь добавим настоящий азарт на время! Перенеси свой код с попытками из Миссии 2, подключи модуль time, засеки момент старта перед первым вопросом, а после победы вычисли разницу времени и округли её через round()!',
+    starter:`# Вставь свой код из Миссии 2 кнопкой сверху
+# Подключи модуль time и добавь замер потраченного времени!
+`,
+    helpers:['from time import *','start = time()','spent = round(time() - start, 1)','print("Время:", spent, "с")'],
+    checklist:[
+      {
+        id:'m3_s1',
+        title:'Шаг 1. Подключаем модуль time',
+        desc:'В самом начале программы рядом с random добавь строку from time import *.',
+        hintCode:`from random import *\nfrom time import *`
+      },
+      {
+        id:'m3_s2',
+        title:'Шаг 2. Засекаем старт перед началом угадывания',
+        desc:'Сохрани текущее время в переменную start = time() перед первым input().',
+        hintCode:`start = time()`
+      },
+      {
+        id:'m3_s3',
+        title:'Шаг 3. Вычисляем время после цикла и выводим',
+        desc:'После окончания цикла посчитай spent = round(time() - start, 1) и выведи вместе с попытками!',
+        hintCode:`spent = round(time() - start, 1)\nprint('Попыток:', tries, 'Время:', spent, 'с')`
+      }
+    ],
+    validate(code, probe){
+      if (!/\btime\b/.test(code) || !/\btime\s*\(\s*\)/.test(code)) {
+        return {ok:false, msg:'Подключи модуль <code>from time import *</code> и используй функцию <code>time()</code> для замера времени!'};
+      }
+      if (!/\b3\b/.test(probe.output || '')) {
+        return {ok:false, msg:'Не теряй вывод количества попыток из прошлой миссии!'};
+      }
+      // В тестовом прогоне между стартом и финишем прошло 4.2 секунды
+      if (!/4\.2|4\b/.test(probe.output || '')) {
+        return {ok:false, msg:'Не забудь вычислить разницу <code>time() - start</code> после цикла и вывести потраченные секунды на экран!'};
+      }
+      return {ok:true, msg:'Круто! Игра считает и попытки, и реальные секунды. Остался финальный шаг — подключить Черепашку!'};
+    }
+  },
+  {
+    short:'4. + Черепашка 🐢',
+    icon:'🐢',
+    title:'Миссия 4: Финал! Всё сообщает Черепашка на экране',
+    goal:'Вставь код из Миссии 3, подключи turtle и сделай так, чтобы подсказки, попытки и время писала Черепашка через write()!',
+    tip:'Замени консольные print() на команды Черепашки clear() и write() — смотри на экран справа!',
+    turtle:true,
+    story:'Финальное превращение! Перенеси свой код из Миссии 3, подключи модуль Черепашки (from turtle import *) и научи Черепашку вести игру на графическом экране: очищать старую фразу через clear() и писать подсказки, число, попытки и время через write()!',
+    starter:`# Вставь свой код из Миссии 3 кнопкой сверху,
+# добавь from turtle import * и выводи сообщения через write() и clear()!
+`,
+    helpers:['from turtle import *','color("#5940c9")','clear()','write(','str(','font=("Arial", 18, "normal")'],
+    checklist:[
+      {
+        id:'m4_s1',
+        title:'Шаг 1. Подключаем модуль turtle',
+        desc:'Добавь в начало программы строку from turtle import * и выбери красивый цвет color("#5940c9").',
+        hintCode:`from random import *\nfrom time import *\nfrom turtle import *\n\ncolor('#5940c9')`
+      },
+      {
+        id:'m4_s2',
+        title:'Шаг 2. Черепашка пишет подсказки «меньше» / «больше»',
+        desc:'Внутри цикла перед новой подсказкой вызывай clear(), а затем write("Моё число меньше!", font=("Arial", 18, "normal")).',
+        hintCode:`while guess != secret:\n    clear()\n    if guess > secret:\n        write('Моё число меньше!', font=('Arial', 18, 'normal'))\n    else:\n        write('Моё число больше!', font=('Arial', 18, 'normal'))\n    guess = int(input('Попробуй ещё раз: '))\n    tries = tries + 1`
+      },
+      {
+        id:'m4_s3',
+        title:'Шаг 3. Черепашка сообщает победный итог (число, попытки, время)',
+        desc:'После цикла очисти экран clear() и выведи через write() победу, попытки и время (склеивая числа со строками через str() или переносом строки \\n)!',
+        hintCode:`spent = round(time() - start, 1)\nclear()\ncolor('#0c9a70')\nwrite('Ты угадал! Число: ' + str(secret) + '\\nПопыток: ' + str(tries) + ' | Время: ' + str(spent) + ' с', font=('Arial', 18, 'normal'))`
+      }
+    ],
+    validate(code, probe){
+      if (!/\bturtle\b/.test(code) || !/\bwrite\s*\(/.test(code)) {
+        return {ok:false, msg:'Подключи <code>from turtle import *</code> и выводи сообщения на холст командой <code>write(...)</code>!'};
+      }
+      if (!/\brandint\s*\(/.test(code) || !/\btime\s*\(\s*\)/.test(code)) {
+        return {ok:false, msg:'В финальной версии должны работать все три модуля: <code>random</code>, <code>time</code> и <code>turtle</code>!'};
+      }
+      const writtenTexts = (probe.turtle || []).filter(c => c[0] === 'write').map(c => String(c[1])).join(' ');
+      if (!/3/.test(writtenTexts) || !/4\.2|4/.test(writtenTexts)) {
+        return {ok:false, msg:'Черепашка должна сообщить на своём экране (через <code>write()</code>) и <b>количество попыток</b>, и <b>затраченное время</b>!'};
+      }
+      return {ok:true, msg:'Блестящая работа! Полноценная игра «Угадай число с Черепашкой», попытками и секундомером собрана тобой с нуля!'};
+    }
+  }
+];
+
+const XP_MISSION = 25, XP_QUIZ = 5;
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function parsePyError(e){
+  const raw = String((e && e.message) || e), lines = raw.replace(/\s+$/, '').split('\n'), last = (lines[lines.length - 1] || '').trim();
+  const tm = /^([A-Za-z_][\w.]*?(?:Error|Interrupt|Exception|Exit))\s*:?\s*(.*)$/.exec(last);
+  let line = null; const m = [...raw.matchAll(/line (\d+)/g)]; if (m.length) line = +m[m.length - 1][1];
+  return { type: tm ? tm[1].split('.').pop() : 'Error', message: tm ? tm[2] : last, line };
+}
+
+async function runPy(code, opts = {}){
+  try { await ensureReady(); }
+  catch (e) { return { output:'', error:{ message:'Движок Python не загрузился. Проверь интернет.' }, needInput:null, turtle:[] }; }
+  const id = ++msgId;
+  return new Promise(resolve => {
+    const h = { out:'', resolve, timer:0 };
+    h.timer = setTimeout(() => {
+      pendingRuns.delete(id); killWorker();
+      resolve({ output:h.out, error:{ type:'KeyboardInterrupt', message:'Бесконечный цикл! Проверь, спрашиваешь ли ты новое число внутри while.', line:null }, needInput:null, turtle:[] });
+    }, RUN_LIMIT_MS);
+    pendingRuns.set(id, h);
+    ensureWorker().postMessage({
+      cmd:'run', id, code,
+      inputs: opts.inputs || [],
+      timestamps: opts.timestamps || [],
+      interactive: !!opts.interactive,
+      seed: opts.seed != null ? opts.seed : 12345,
+      fixedRand: opts.fixedRand != null ? opts.fixedRand : -1,
+      startTs: opts.startTs || (Date.now() / 1000),
+      patch: PYTHON_ENV_PATCH
+    });
+  });
+}
+
+const KEY = 'py_start_lesson8_task3_steps_v3';
+function defaults(){ return {tab:'quiz', cur:0, xp:0, done:{}, code:{}, checks:{}, quiz:{idx:0, answers:{}}, muted:false, font:15, name:''}; }
+let state = defaults();
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) state = Object.assign(defaults(), s); } catch(e) {}
+let saveTimer = 0;
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(()=>{ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }, 150); }
+
+const ta = $('#code'), hl = $('#hl'), gutter = $('#gutter'), con = $('#console');
+const KW = new Set(['from','import','for','in','range','if','elif','else','while','True','False','and','or','not','print']);
+const FN = new Set(['input','int','str','round','randint','time','sleep','write','clear','color','pencolor','fillcolor','goto','penup','pendown','hideturtle','showturtle','shape','done']);
+let errLine = null;
+
+function highlightLine(src){
+  const re = /(#.*$)|("[^"]*"?|'[^']*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_Ѐ-ӿ][\wЀ-ӿ]*)|([\s\S])/g;
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="t-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="t-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="t-num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (KW.has(w)) out += `<span class="t-kw">${w}</span>`;
+      else if (FN.has(w)) out += `<span class="t-fn">${w}</span>`;
+      else if (next) out += `<span class="t-call">${esc(w)}</span>`;
+      else out += esc(w);
+    } else out += esc(m[5]);
+  }
+  return out;
+}
+function refreshEditor(){
+  const lines = ta.value.split('\n');
+  hl.innerHTML = lines.map((l, i) => i + 1 === errLine ? `<span class="errline">${highlightLine(l) || '​'}</span>` : highlightLine(l)).join('\n') + '\n';
+  gutter.innerHTML = lines.map((_, i) => i + 1 === errLine ? `<span class="e">${i + 1}</span>` : String(i + 1)).join('\n') + '\n';
+  $('#lineCount').textContent = 'Строк: ' + lines.length; syncScroll();
+}
+function syncScroll(){ hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; gutter.scrollTop = ta.scrollTop; }
+function insertText(text){
+  ta.focus();
+  if (!document.execCommand || !document.execCommand('insertText', false, text)) {
+    const s = ta.selectionStart; ta.setRangeText(text, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input'));
+  }
+}
+ta.addEventListener('input', () => { errLine = null; refreshEditor(); state.code[state.cur] = ta.value; save(); });
+ta.addEventListener('scroll', syncScroll);
+ta.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doRun(false); return; }
+  if (e.key === 'Tab') { e.preventDefault(); insertText('    '); return; }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s);
+    let ind = /^\s*/.exec(line)[0]; if (/:\s*(#.*)?$/.test(line)) ind += '    ';
+    insertText('\n' + ind);
+  }
+});
+
+function renderHelpers(list){
+  const box = $('#helpers'); box.innerHTML = '<span class="muted">Помощники:</span>';
+  (list || []).forEach(h => {
+    const b = document.createElement('button'); b.className = 'hchip'; b.textContent = h;
+    b.onclick = () => insertText(h.endsWith(':') ? h + '\n    ' : h);
+    box.appendChild(b);
+  });
+}
+
+$('#pastePrevBtn').onclick = () => {
+  if (state.cur <= 0) return;
+  const prevCode = state.code[state.cur - 1];
+  if (!prevCode || !prevCode.trim()) {
+    alert('В предыдущей миссии пока нет написанного кода!');
+    return;
+  }
+  ta.value = prevCode;
+  state.code[state.cur] = prevCode;
+  errLine = null; refreshEditor(); save(); beep('click');
+};
+
+function setFont(px){ state.font = Math.max(12, Math.min(22, px)); document.documentElement.style.setProperty('--code-size', state.font + 'px'); refreshEditor(); save(); }
+$('#fontMinus').onclick = () => setFont(state.font - 1);
+$('#fontPlus').onclick = () => setFont(state.font + 1);
+$('#resetCode').onclick = () => {
+  if (!confirm('Сбросить код этой миссии к начальному шаблону?')) return;
+  ta.value = MISSIONS[state.cur].starter; state.code[state.cur] = ta.value; errLine = null; refreshEditor(); save();
+  if (MISSIONS[state.cur].turtle) drawBoard(['Холст очищен!'], '#5940c9', 20);
+  conPlaceholder();
+};
+
+function renderMissions(){
+  const L = $('#mList'); L.innerHTML = '';
+  MISSIONS.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i === state.cur ? ' on' : '') + (state.done[i] ? ' done' : '');
+    b.innerHTML = `<span class="n">${state.done[i] ? '✓' : i + 1}</span>${esc(m.short)}`;
+    b.onclick = () => selectMission(i);
+    L.appendChild(b);
+  });
+}
+
+function selectMission(i, keepTab){
+  if (busy) stopRun();
+  state.cur = i; save();
+  const m = MISSIONS[i];
+  $('#mTitle').textContent = m.title;
+  $('#mGoal').textContent = m.goal;
+  $('#mIcon').textContent = m.icon;
+  $('#mTipText').textContent = m.tip;
+  $('#pastePrevBtn').classList.toggle('hidden', i === 0);
+  $('#stageWrap').classList.toggle('hidden', !m.turtle);
+  $('#panelTitle').textContent = m.turtle ? 'ЭКРАН ЧЕРЕПАШКИ И КОНСОЛЬ' : 'ЭКРАН ПРОГРАММЫ (КОНСОЛЬ)';
+
+  ta.value = state.code[i] != null ? state.code[i] : m.starter;
+  errLine = null; refreshEditor(); ta.scrollTop = 0; syncScroll();
+  renderMissions(); renderHelpers(m.helpers); renderChecklist();
+  if (m.turtle) drawBoard(['Собери код Миссии 4 и запусти игру!'], '#5940c9', 20);
+  conPlaceholder();
+  if (!keepTab && state.tab !== 'code') setTab('code');
+}
+window.selectMission = selectMission;
+
+function renderChecklist(){
+  const m = MISSIONS[state.cur];
+  $('#drTitle').textContent = '📋 ' + m.short;
+  $('#drStory').textContent = m.story;
+  const box = $('#chkList');
+  box.innerHTML = m.checklist.map(st => {
+    const done = !!state.checks[st.id];
+    return `
+    <div class="chk-item ${done ? 'done' : ''}">
+      <label class="chk-label">
+        <input type="checkbox" data-chk="${st.id}" ${done ? 'checked' : ''}>
+        <span>${st.title}</span>
+      </label>
+      <div class="chk-desc">${st.desc}</div>
+      <details class="chk-hint">
+        <summary>💡 Подсказка к шагу</summary>
+        <pre>${esc(st.hintCode)}</pre>
+      </details>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('input[data-chk]').forEach(inp => {
+    inp.onchange = () => {
+      state.checks[inp.dataset.chk] = inp.checked;
+      save(); renderChecklist();
+      if (inp.checked) beep('click');
+    };
+  });
+}
+
+function openDrawer(){ renderChecklist(); $('#drawer').classList.add('on'); $('#drBg').classList.add('on'); }
+function closeDrawer(){ $('#drawer').classList.remove('on'); $('#drBg').classList.remove('on'); }
+window.openDrawer = openDrawer;
+$('#openTask').onclick = openDrawer; $('#sideTab').onclick = openDrawer; $('#drClose').onclick = closeDrawer; $('#drBg').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); $('#certModal').classList.add('hidden'); } });
+
+const MASCOT = (size = 64) => `<svg class="mascot" width="${size}" height="${size}" viewBox="0 0 64 64"><ellipse cx="13" cy="46" rx="6" ry="4" fill="#8ce99a"/><ellipse cx="47" cy="46" rx="6" ry="4" fill="#8ce99a"/><circle cx="53" cy="30" r="8" fill="#8ce99a"/><circle cx="55" cy="28" r="2" fill="#1e2a45"/><path d="M50 33q3 2 6 0" stroke="#1e2a45" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M6 41c0-13 11-22 24-22s24 9 24 22z" fill="#7c4dff"/><path d="M13 40c1-8 8-14 17-14s16 6 17 14z" fill="#5940c9"/></svg>`;
+function conPlaceholder(){
+  con.innerHTML = `<div class="placeholder">${MASCOT(46)}<div>Нажми «<b style="color:var(--blue)">▶ Запустить игру</b>», чтобы сыграть самому, или «<b style="color:var(--green-d)">✔ Проверить миссию</b>» для автопроверки!</div></div>`;
+}
+function conAdd(html){ const d = document.createElement('div'); d.innerHTML = html; con.appendChild(d); con.scrollTop = con.scrollHeight; return d; }
+
+let busy = false, runToken = 0, stopRequested = false, currentInput = null;
+
+function askConsoleInput(promptText){
+  return new Promise(resolve => {
+    const line = document.createElement('div');
+    line.className = 'c-line cin-line';
+    line.innerHTML = `<span class="cin-prompt">${esc(promptText || 'Ввод: ')}</span><input class="cin" type="text" placeholder="введи число и нажми Enter…" autocomplete="off">`;
+    con.appendChild(line);
+    const inp = line.querySelector('input');
+    con.scrollTop = con.scrollHeight;
+    inp.focus();
+    const finish = v => { inp.disabled = true; currentInput = null; resolve({ val: v, ts: Date.now() / 1000 }); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') finish(inp.value); });
+    currentInput = { finish };
+  });
+}
+
+function stopRun(){
+  stopRequested = true;
+  if (currentInput) { const ci = currentInput; currentInput = null; ci.finish(''); }
+  killWorker();
+}
+
+async function doRun(isCheck){
+  if (busy) return; busy = true; stopRequested = false;
+  $('#runBtn').disabled = false; $('#checkBtn').disabled = true; $('#runBtn').innerHTML = '■ Стоп';
+  const my = ++runToken, mi = state.cur, m = MISSIONS[mi], code = ta.value;
+  state.code[mi] = code; save();
+
+  $('#gameStatus').textContent = isCheck ? 'Проверка решения…' : 'Игра запущена…';
+  if (m.turtle) drawBoard(['Запускаю…'], '#5940c9', 20);
+  con.innerHTML = '<div class="c-line c-info">Запускаю Python…</div>';
+
+  try {
+    if (!isCheck) {
+      // ФИКСИРУЕМ ОДИН SEED И СТАРТ ВРЕМЕНИ НА ВСЮ ИГРОВУЮ ПАРТИЮ!
+      const sessionSeed = Math.floor(Math.random() * 900000) + 10000;
+      const sessionStartTs = Date.now() / 1000;
+      const answers = [], timestamps = [];
+      let res = null;
+
+      while (true) {
+        res = await runPy(code, {
+          inputs: answers,
+          timestamps: timestamps,
+          interactive: true,
+          seed: sessionSeed,
+          startTs: sessionStartTs
+        });
+        if (my !== runToken || stopRequested) return;
+
+        con.innerHTML = '';
+        // Показываем всю историю диалога (включая предыдущие вводы игрока)
+        if (res.output) conAdd(`<div class="c-line">${esc(res.output.replace(/\n$/, ''))}</div>`);
+        if (m.turtle && res.turtle) renderTurtleCmds(res.turtle);
+
+        if (res.needInput == null) break;
+
+        const stepAns = await askConsoleInput(res.needInput);
+        if (my !== runToken || stopRequested) return;
+        answers.push(stepAns.val);
+        timestamps.push(stepAns.ts);
+      }
+
+      if (res.error) {
+        errLine = res.error.line; refreshEditor();
+        $('#gameStatus').textContent = 'Ошибка в коде';
+        conAdd(`<div class="c-err"><b>Ошибка${res.error.line ? ' в строке ' + res.error.line : ''}</b><div>${esc(res.error.message)}</div></div>`);
+        beep('bad');
+      } else {
+        errLine = null; refreshEditor();
+        $('#gameStatus').textContent = 'Игра завершена!';
+        conAdd(`<div class="c-line c-ok">✓ Партия сыграна! Теперь нажми «✔ Проверить миссию», чтобы получить XP и открыть следующий этап.</div>`);
+        beep('good');
+      }
+    } else {
+      // Автопроверка миссии: фиксируем загаданное число 42 и подаём 3 попытки (70 -> меньше, 20 -> больше, 42 -> победа за 4.2 сек)
+      const probe = await runPy(code, {
+        inputs: ['70', '20', '42'],
+        timestamps: [1001.4, 1002.8, 1004.2],
+        interactive: false,
+        fixedRand: 42,
+        startTs: 1000.0
+      });
+      if (my !== runToken) return;
+      con.innerHTML = '';
+      if (probe.output) conAdd(`<div class="c-line">${esc(probe.output.replace(/\n$/, ''))}</div>`);
+      if (m.turtle && probe.turtle) renderTurtleCmds(probe.turtle);
+
+      if (probe.error) {
+        errLine = probe.error.line; refreshEditor();
+        $('#gameStatus').textContent = 'Ошибка при проверке';
+        conAdd(`<div class="c-err"><b>Ошибка${probe.error.line ? ' в строке ' + probe.error.line : ''}</b><div>${esc(probe.error.message)}</div></div>`);
+        beep('bad');
+        return;
+      }
+
+      errLine = null; refreshEditor();
+      const verdict = m.validate(code, probe);
+      if (verdict.ok) {
+        $('#gameStatus').textContent = 'Миссия зачтена!';
+        const first = !state.done[mi];
+        if (first) { state.done[mi] = true; state.xp += XP_MISSION; save(); updateHeader(); renderMissions(); }
+        const nextIdx = mi + 1 < MISSIONS.length ? mi + 1 : -1;
+        const allDone = MISSIONS.every((_, k) => state.done[k]);
+        conAdd(`<div class="fb good">${MASCOT(52)}<div><h4>🎉 Миссия ${mi + 1} выполнена!${first ? ` +${XP_MISSION} XP` : ''}</h4><p>${verdict.msg}</p>
+          ${allDone ? `<button class="btn green" onclick="openCert()">🏅 Получить сертификат</button>` : nextIdx >= 0 ? `<button class="btn green" onclick="selectMission(${nextIdx})">Перейти к Миссии ${nextIdx + 1} →</button>` : ''}</div></div>`);
+        confetti(); beep('good');
+      } else {
+        $('#gameStatus').textContent = 'Нужна доработка';
+        conAdd(`<div class="fb bad"><div style="font-size:36px">🤔</div><div><h4>Пока не засчитано</h4><p>${verdict.msg}</p><button class="small" onclick="openDrawer()">📖 Открыть чек-лист и подсказки</button></div></div>`);
+        beep('bad');
+      }
+    }
+  } finally {
+    busy = false; stopRequested = false;
+    $('#runBtn').disabled = false; $('#checkBtn').disabled = false; $('#runBtn').innerHTML = '▶ Запустить игру';
+  }
+}
+
+$('#runBtn').onclick = () => { if (busy) stopRun(); else doRun(false); };
+$('#checkBtn').onclick = () => doRun(true);
+
+function quizScore(){ return QUIZ.reduce((s, q, i) => s + (state.quiz.answers[i] === q.ok ? 1 : 0), 0); }
+function renderQuiz(){
+  const Q = state.quiz, n = QUIZ.length;
+  $('#qScore').textContent = quizScore();
+  $('#qDots').innerHTML = QUIZ.map((q, i) => `<i class="${Q.answers[i] == null ? (i === Q.idx && !Q.finished ? 'cur' : '') : (Q.answers[i] === q.ok ? 'ok' : 'bad')}"></i>`).join('');
+  if (Q.finished) {
+    $('#qBody').classList.add('hidden'); $('#qFinish').classList.remove('hidden');
+    $('#qNum').textContent = '✓'; $('#qLabel').textContent = 'МИНИ-ТЕСТ ПРОЙДЕН';
+    $('#qFinish').innerHTML = `${MASCOT(90)}<h2>Отлично! Начинаем разработку игры шаг за шагом!</h2><div class="big">${quizScore()} / ${n}</div>
+      <button class="btn green" id="qGo">Перейти к Миссии 1 →</button>`;
+    $('#qGo').onclick = () => setTab('code'); return;
+  }
+  $('#qBody').classList.remove('hidden'); $('#qFinish').classList.add('hidden');
+  const i = Q.idx, q = QUIZ[i], a = Q.answers[i];
+  $('#qNum').textContent = i + 1; $('#qLabel').textContent = `ВОПРОС ${i + 1} ИЗ ${n}`;
+  $('#qTopic').textContent = '🎲 ' + q.topic; $('#qText').textContent = q.q;
+  $('#qOpts').innerHTML = q.a.map((t, k) => `<button class="opt ${a != null ? (k === q.ok ? 'ok' : k === a ? 'bad' : '') : ''}" data-k="${k}" ${a != null ? 'disabled' : ''}><span class="let">${'ABCD'[k]}</span><span>${esc(t).replace(/\n/g, '<br>')}</span></button>`).join('');
+  $('#qOpts').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (Q.answers[i] != null) return; Q.answers[i] = +b.dataset.k;
+    if (+b.dataset.k === q.ok) { state.xp += XP_QUIZ; updateHeader(); beep('good'); } else beep('bad');
+    save(); renderQuiz();
+  });
+  $('#qRight').innerHTML = a == null ? `${MASCOT(90)}<h3>Выбери ответ</h3>` : `<div style="font-size:52px">${a === q.ok ? '🎉' : '💡'}</div><h3>${a === q.ok ? 'Верно!' : 'Запомни:'}</h3><p>${esc(q.ex)}</p><button class="btn green" id="qNext">${i + 1 < n ? 'Дальше →' : 'К миссиям ✓'}</button>`;
+  if ($('#qNext')) $('#qNext').onclick = () => { if (i + 1 < n) Q.idx++; else Q.finished = true; save(); renderQuiz(); };
+}
+$('#toCode').onclick = () => setTab('code');
+
+function setTab(tab){
+  state.tab = tab; save();
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#quizView').classList.toggle('hidden', tab !== 'quiz');
+  $('#codeView').classList.toggle('hidden', tab !== 'code');
+  $('#sideTab').classList.toggle('hidden', tab !== 'code');
+  if (tab === 'code' && MISSIONS[state.cur].turtle) renderTurtleCmds(lastTurtleCmds);
+  if (tab === 'quiz') renderQuiz();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+function updateHeader(){
+  const doneCnt = MISSIONS.filter((_, i) => state.done[i]).length;
+  $('#xp').textContent = state.xp;
+  $('#doneCount').textContent = doneCnt;
+  $('#soundBtn').textContent = state.muted ? '🔇' : '🔊';
+}
+$('#soundBtn').onclick = () => { state.muted = !state.muted; save(); updateHeader(); };
+$('#resetAll').onclick = () => { if (!confirm('Сбросить весь прогресс по тренажёру?')) return; state = defaults(); localStorage.removeItem(KEY); init(); };
+
+let actx = null;
+function beep(kind){
+  if (state.muted) return;
+  const seq = {good:[[523,.1],[659,.1],[784,.18]], bad:[[330,.12],[247,.2]], click:[[880,.04]]}[kind];
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); let t = actx.currentTime;
+    seq.forEach(([f, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + 0.03); t += d * 0.85; });
+  } catch(e){}
+}
+function confetti(){
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#7c4dff','#20c997','#ffc53d','#ff6b6b','#4dabf7'];
+  const ps = Array.from({length:130}, () => ({x:innerWidth/2, y:innerHeight/3, vx:(Math.random()-.5)*15, vy:-Math.random()*12-3, s:Math.random()*8+5, c:cols[Math.floor(Math.random()*cols.length)], r:Math.random()*6, vr:(Math.random()-.5)*.4}));
+  let f = 0; (function tick(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p => { p.vy+=.32; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); }); if (++f<160) requestAnimationFrame(tick); else x.clearRect(0,0,c.width,c.height); })();
+}
+function openCert(){
+  const doneCnt = MISSIONS.filter((_, i) => state.done[i]).length, n = MISSIONS.length, M = $('#certContent');
+  if (doneCnt < n) {
+    M.innerHTML = `<h3>🏅 Сертификат</h3><p>Пройди все ${n} миссии от базовой консольной игры до версии с Черепашкой!</p>
+      <div class="progressbar"><i style="width:${doneCnt/n*100}%"></i></div><p>Выполнено миссий: <b>${doneCnt} из ${n}</b></p>
+      <div style="text-align:right"><button class="btn green" id="certClose">Продолжить</button></div>`;
+  } else {
+    const date = new Date().toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'});
+    M.innerHTML = `<h3>🏅 Твой сертификат</h3><input id="certName" maxlength="40" placeholder="Имя и фамилия" value="${esc(state.name||'')}">
+      <div class="cert" id="certPrint"><div class="ct">СЕРТИФИКАТ</div><div style="margin:8px 0">${MASCOT(70)}</div><p>подтверждает, что</p><div class="name" id="certNameOut">${esc(state.name||'______________')}</div><p>поэтапно разработал(а) игру <b>«Угадай число с Черепашкой»</b> · Урок 8 · Python Start</p><h2>⭐ ${state.xp} XP</h2><p>${date}</p></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn white" id="certClose">Закрыть</button><button class="btn green" id="certPrintBtn">🖨️ Распечатать</button></div>`;
+    $('#certName').oninput = e => { state.name = e.target.value; save(); $('#certNameOut').textContent = state.name || '______________'; };
+    $('#certPrintBtn').onclick = () => window.print(); confetti();
+  }
+  $('#certClose').onclick = () => $('#certModal').classList.add('hidden');
+  $('#certModal').classList.remove('hidden');
+}
+window.openCert = openCert; $('#certBtn').onclick = openCert; $('#certModal').onclick = e => { if (e.target.id === 'certModal') $('#certModal').classList.add('hidden'); };
+
+async function init(){
+  setFont(state.font);
+  updateHeader();
+  selectMission(Math.min(state.cur, MISSIONS.length - 1), true);
+  setTab(state.tab); renderQuiz();
+  conAdd('<div class="c-line c-info">Загружаю Python 3 (random, time, turtle)…</div>');
+  try { await ensureReady(); conAdd('<div class="c-line c-ok">Python 3 готов! Начинай с Миссии 1. 🎲🐍</div>'); }
+  catch(e) { conAdd(`<div class="c-err"><b>Ошибка загрузки</b><div>${esc(e.message)}</div></div>`); }
+}
+init();
+</script>
+</body>
+</html>
